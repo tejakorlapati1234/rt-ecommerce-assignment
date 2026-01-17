@@ -1,0 +1,30 @@
+<div class="cart-page">
+  <h2>Your Cart</h2>
+
+  <div *ngIf="(cart$ | async) as cartItems">
+    <ng-container *ngIf="cartItems.length; else emptyCart">
+
+      <div class="cart-item" *ngFor="let item of cartItems">
+        <span class="item-name">{{ item.productName }}</span>
+        <span class="item-variant">{{ item.variantName }}</span>
+        <span class="item-quantity">Qty: {{ item.quantity }}</span>
+        <span class="item-price">₹{{ item.price }}</span>
+      </div>
+
+
+      <div class="cart-total">
+        Total: ₹{{ getTotal(cartItems) }}
+      </div>
+
+
+      <button class="checkout-btn">Proceed to Checkout</button>
+    </ng-container>
+
+    <ng-template #emptyCart>
+      <div class="empty-cart">
+        <p>No products added to your cart.</p>
+        <a routerLink="/" class="shop-now-btn">Shop Now</a>
+      </div>
+    </ng-template>
+  </div>
+</div>

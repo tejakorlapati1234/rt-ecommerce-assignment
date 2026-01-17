@@ -1,0 +1,98 @@
+<div class="plp-container">
+  <!-- Header -->
+  <div class="plp-header">
+    <!-- Company logo -->
+    <div class="logo">
+      <img src="/company-logo.png" alt="Company Logo">
+    </div>
+
+    <!-- Search -->
+    <input class="plp-search" [formControl]="search" placeholder="Search products">
+
+    <!-- Cart -->
+    <div class="cart">
+      <a routerLink="/cart" class="view-cart-link">View Cart</a>
+      <span class="cart-count">
+        {{ (cartItemCount$ | async) ?? 0 }}
+      </span>
+    </div>
+  </div>
+
+
+  <!-- Filters -->
+  <div class="filters">
+    <!-- min/max price inputs -->
+    <input type="number" placeholder="Min Price" [formControl]="minPrice"
+      (change)="updateQueryParams({ minPrice: minPrice.value, page: 1 })">
+
+    <input type="number" placeholder="Max Price" [formControl]="maxPrice"
+      (change)="updateQueryParams({ maxPrice: maxPrice.value, page: 1 })">
+
+    <!-- Multi-select Brands -->
+    <div class="dropdown">
+      <button type="button" class="dropdown-btn" (click)="toggleDropdown()">
+        Brands
+        <span *ngIf="selectedBrands.length">({{ selectedBrands.length }})</span>
+        <span class="dropdown-arrow-icon" [class.open]="showDropdown"></span>
+      </button>
+      <div class="dropdown-content" *ngIf="showDropdown">
+        <label *ngFor="let b of brands">
+          <input type="checkbox" [checked]="selectedBrands.includes(b)"
+            (change)="onBrandToggle(b, $event.target.checked)" />
+          {{ b }}
+        </label>
+      </div>
+    </div>
+
+    <!-- in-stock checkbox -->
+    <label>
+      <input type="checkbox" [formControl]="inStock" (change)="updateQueryParams({ inStock: inStock.value, page: 1 })">
+      In Stock Only
+    </label>
+
+    <!-- sort dropdown -->
+    <select [formControl]="sort" (change)="updateQueryParams({ sort: sort.value })">
+      <option value="newest">Newest</option>
+      <option value="low">Price: Low → High</option>
+      <option value="high">Price: High → Low</option>
+    </select>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="products$ | async as data">
+      <button (click)="updateQueryParams({ page: currentPage - 1 })" [disabled]="currentPage === 1">
+        Prev
+      </button>
+      <span>Page {{ currentPage }}</span>
+      <button (click)="updateQueryParams({ page: currentPage + 1 })" [disabled]="currentPage * pageSize >= data.total">
+        Next
+      </button>
+    </div>
+  </div>
+
+  <!-- Product Grid -->
+  <div *ngIf="products$ | async as data" class="product-grid-wrapper">
+    <!-- If there are products -->
+    <div *ngIf="data.items.length > 0; else noProducts" class="product-grid">
+      <div *ngFor="let p of data.items" class="product-card">
+        <a [routerLink]="['/product', p.id]">
+          <h3>{{ p.name }}</h3>
+        </a>
+
+        <!-- Show brand -->
+        <p class="product-brand">{{ p.brand }}</p>
+
+        <p>₹{{ p.price }}</p>
+        <span [ngClass]="p.inStock ? 'in-stock' : 'out-of-stock'">
+          {{ p.inStock ? 'In Stock' : 'Out of Stock' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- No products template -->
+    <ng-template #noProducts>
+      <p class="no-products">No products found.</p>
+    </ng-template>
+  </div>
+
+
+</div>

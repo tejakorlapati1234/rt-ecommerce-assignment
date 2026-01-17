@@ -1,0 +1,84 @@
+<div *ngIf="product$ | async as product" class="pdp-container">
+
+  <div class="pdp-grid">
+
+    <!--  IMAGE GALLERY  -->
+    <div class="pdp-images">
+      <img [src]="selectedImage" alt="{{ product.name }}" class="main-image" />
+
+      <div class="thumbnail-images">
+        <img *ngFor="let img of (selectedVariant?.images || product.images)" [src]="img"
+          [class.selected]="img === selectedImage" (click)="selectedImage = img" />
+      </div>
+    </div>
+
+    <!--  PRODUCT INFO  -->
+    <div class="pdp-info">
+
+      <!-- Product name -->
+      <h1 class="product-name">{{ product.name }}</h1>
+
+      <!-- Brand -->
+      <p class="brand">{{ product.brand }}</p>
+
+      <!--  PRICE & OFFER  -->
+      <div class="price-section">
+        <p class="price">
+          ₹{{ selectedVariant?.price ?? product.price }}
+        </p>
+
+        <p class="offer" *ngIf="selectedVariant?.offer">
+          {{ selectedVariant?.offer }}
+        </p>
+
+      </div>
+
+      <!-- STOCK STATUS -->
+      <p class="stock in-stock" *ngIf="selectedVariant?.inStock ?? product.inStock; else outStock">
+        In Stock
+      </p>
+
+      <ng-template #outStock>
+        <p class="stock out-of-stock">Out of Stock</p>
+      </ng-template>
+
+      <!-- VARIANTS -->
+      <div class="variants" *ngIf="colors.length">
+        <p class="variant-title">Color</p>
+        <div class="variant-grid">
+          <button class="variant-card" *ngFor="let v of colors" [class.selected]="v.color === selectedColor"
+            [disabled]="!(selectedVariant?.inStock ?? product.inStock)" (click)="selectColor(v.color!)">
+            <div>{{ v.color }}</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="variants" *ngIf="sizes.length">
+        <p class="variant-title">Select Size</p>
+        <div class="variant-grid">
+          <button class="variant-card" *ngFor="let v of sizes"
+            [disabled]="!v.inStock || !(selectedVariant?.inStock ?? product.inStock)"
+            [class.selected]="v.size === selectedSize"
+            [class.disabled]="!v.inStock || !(selectedVariant?.inStock ?? product.inStock)"
+            (click)="selectSize(v.size!)">
+            {{ v.size }}
+            <div class="variant-price">₹{{ v.price }}</div>
+            <div class="variant-stock" *ngIf="!v.inStock">Out of stock</div>
+          </button>
+        </div>
+      </div>
+
+      <!--  ADD TO CART  -->
+      <button class="add-to-cart" [disabled]="!selectedVariant || !selectedVariant.inStock || loading || added"
+        (click)="addToCart()">
+        {{ loading ? 'Adding...' : added ? 'Added' : 'Add to Cart' }}
+      </button>
+      <!--  ADDED TO CART MESSAGE  -->
+      <div class="added-message" *ngIf="added">
+        <p>Product added to cart!</p>
+        <a routerLink="/cart" class="view-cart-link">View Cart</a>
+      
+      </div>
+
+  </div>
+</div>
